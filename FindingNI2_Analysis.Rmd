@@ -15,11 +15,11 @@ knitr::opts_chunk$set(echo = TRUE)
 
 Prior to being available on the market and to ensure patient safety, all medical products must obtain approval from the relevant regulatory authority. This is done through a series of clinical studies where the medical product is monitored for safety and effectiveness.
 
-Initially, a feasibility study is conducted. This is typically a small, single-arm prospective study for a narrowly defined patient population, designed to ensure preliminary safety and device performance. If successful, a pivotal clinical study is proposed. Pivotal studies are typically randomized control trials with pre-specified and approved primary efficacy and safety endpoints. These endpoints must be statistically justified, adequately powered, and grounded in clinical evidence of safety and benefit in the target population.
+Initially, a feasibility study is conducted. This is typically a small, single-arm prospective study for a narrowly defined patient population, designed to ensure preliminary safety and device performance. If successful, a pivotal clinical study is proposed. Pivotal studies are typically randomized control trials with pre-specified and approved primary efficacy and safety endpoints. These endpoints must be statistically justified, adequately powered, and grounded in clinical evidence of safety and benefit in the target population. Due to blinding & randomization problems non-inferiority medical products can be single arm trials, which is what we are running. Yet the only difference is instead of using an active control to set our safety & efficacy endpoints, these endpoints will be set as objective performance goals. 
 
 The research statistician’s role is to justify these endpoints which then are reviewed by the relevant authority body. Following review, the regulatory authority may accept, modify, or reject these endpoints, therefore its critical for them to be sound and justifiable.
 
-To determine appropriate safety and efficiency endpoints for The Biomimics Pivotal study we conducted a targeted literature review of clinical trials previously run involving peripheral vascular devices (referenced below). This included a meta-analysis which we analysed & utilised to justify our chosen endpoints. 
+To determine appropriate safety and efficiency endpoints for The Biomimics Pivotal study we conducted a targeted literature review of clinical trials previously run involving peripheral vascular devices (referenced below). This included a meta-analysis which we analysed & utilized at an individual participant data (IPD) level to justify our chosen endpoints. 
 
 #### **Proposed Safety & Efficacy Report for BioMimics 3D Stent Pivotal Study**
 
@@ -35,7 +35,7 @@ library(dplyr)
 library(forestplot)
 library(kableExtra)
 ```
-#### **Saftey:**
+#### Saftey:
 Safety Endpoint: Must be able to identify potential harm, including any adverse events (AEs), serious adverse events (SAEs), lab abnormalities, or physical changes (FDA). We have categorized our safety endpoints under four headings each measured at 30-days: 
  1. 30 Day Composite (Death, Amputation, TVR),
  2. 30 Day Deaths,
@@ -44,7 +44,7 @@ Safety Endpoint: Must be able to identify potential harm, including any adverse 
 
 ##### 30 Day Composite (Death, Amputation, TVR)
 The first primary safety endpoint is freedom from a 30-day composite of all-cause mortality, major amputation, and target vessel revascularization (TVR). 
-```{r}
+```{r, echo=FALSE}
 #Loading in the data:
 ThirtyDayComposite <- read_excel("AdverseEvents.xlsx",
                            sheet ='30_day_composite')
@@ -56,9 +56,9 @@ head(ThirtyDayComposite) %>%
 
 ```
 
-For this analysis we used proportions as it is a time to event effect. The study measure (SM) was used to pool (statistically combine) the studies. We applied a Logit transformation to stabilize the variance, thereby improving the reliability of confidence intervals. This is important because the dataset contains several extreme proportions (0s and 1s), which would create highly skewed distributions. We employed an inverse Generalized Linear Method which models the counts using a binomial distribution. GLMM was chosen due to its ability to handle small sample sizes and extreme proportions. Choosing common = FALSE allows each study to calculate its variance using their observed proportion, rather than assuming homogeneity across studies.   
+For this analysis we used proportions as it is a time to event effect. Study measure (SM) was used to pool (statistically combine) the studies. We applied a Logit transformation to stabilize the variance, thereby improving the reliability of confidence intervals. This is important because the dataset contains several extreme proportions (0s and 1s), which would create highly skewed distributions. We employed an inverse Generalized Linear Method (GLMM) which models the counts using a binomial distribution. GLMM was chosen due to its ability to handle small sample sizes and extreme proportions. Choosing common = FALSE allows each study to calculate its variance using their observed proportion, rather than assuming homogeneity across studies.    
 
-```{r}
+```{r, echo=FALSE}
 ThirtyDayComposite <- metaprop(
   event = Events,
   n = Total,
@@ -75,12 +75,13 @@ forest(ThirtyDayComposite,
        main = "Thirty-Day Composite Outcomes Forest Plot")       
 
 ```
+
 The pooled analysis obtained a 30-day composite event proportion of 0.0603, 95%CI:[0.0290; 0.1212]. This demonstrated an expected event rate of approximately 6%, ranging from 3% to 12%. Due to the small number of studies & sample sizes, we recommended for the performance goal of 30-day composite clinical to be set at 12%, to account for expected variation.
 
 
 ##### 30 Day Amputation:
 The second primary safety endpoint is freedom from amputation at day 30.
-```{r}
+```{r, echo=FALSE}
 #Loading in the data:
 ThirtyDayAmputation <- read_excel("AdverseEvents.xlsx",
                            sheet ='ThirtyDayAmputation')
@@ -98,7 +99,11 @@ ThirtyDayAmputation = metaprop(
   common = FALSE
 )
 ThirtyDayAmputation
-forest(ThirtyDayAmputation, layout = "RevMan5")
+forest(ThirtyDayAmputation, 
+       col.square = "purple",   
+       col.diamond = "purple",     
+       col.study = "black", 
+       main = "Thirty-Day Amputation Outcomes Forest Plot")    
 
 ```
 The pooled analysis obtained a 30-day amputation event proportion of 0.0000, 95%CI:[0.0000; 1.0000]. This demonstrated an expected event rate of approximately 0%, ranging from 0% to 1%. Due to the small number of studies & sample sizes, we recommended that the performance goal of 30-day amputation to be set at 1%, to account for expected variation.
@@ -106,13 +111,14 @@ The pooled analysis obtained a 30-day amputation event proportion of 0.0000, 95%
 
 ##### 30 Day Deaths:  
 The third primary safety endpoint is freedom from death at day 30.
-```{r}
+```{r, echo=FALSE}
 ThirtyDayDeaths = read_excel("AdverseEvents.xlsx",
                                   sheet ='ThirtyDayAmputation')
 
 names(ThirtyDayDeaths) = c("Trial", "Events", "Total")# Name each column (Just for organisation)
-str(ThirtyDayDeaths) #Data Diagnostics: Variable names/Data types/Example values
-head(ThirtyDayDeaths) #Data Diagnostics
+head(ThirtyDayDeaths) %>%
+  kable(caption = "Thirty Day Deaths") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
 ThirtyDayDeaths = metaprop(
   event = Events,
   n = Total,
@@ -122,22 +128,25 @@ ThirtyDayDeaths = metaprop(
   common = FALSE
 )
 ThirtyDayDeaths
-forest(ThirtyDayDeaths)
-ThirtyDayDeaths$lower.random # lower CI
-ThirtyDayDeaths$upper.random # upper CI
+forest(ThirtyDayDeaths, 
+       col.square = "purple",   
+       col.diamond = "purple",     
+       col.study = "black", 
+       main = "Thirty-Day Death Outcomes Forest Plot") 
 ```
 The pooled analysis obtained a 30-day death event proportion of 0.0000, 95%CI:[0.0000; 1.0000]. This demonstrated an expected event rate of approximately 0%, ranging from 0% to 1%. Due to the small number of studies & sample sizes, we recommended that the performance goal of 30-day death to be set at 1%, to account for expected variation.
 
 
 ##### 30 Day TVR:
 The fourth primary safety endpoint is freedom from Target Vessel Re-vascularization (TVR) at day 30.
-```{r}
+```{r, echo=FALSE}
 ThirtyDayTVR <- read_excel("AdverseEvents.xlsx",
                                  sheet ='ThirtyDayTVR')
 
 names(ThirtyDayTVR) = c("Trial", "Events", "Total")# Name each column (Just for organisation)
-str(ThirtyDayTVR) #Data Diagnostics: Variable names/Data types/Example values
-head(ThirtyDayTVR) #Data Diagnostics
+head(ThirtyDayTVR) %>%
+  kable(caption = "Thirty-Day TVR") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
 ThirtyDayTVR = metaprop(
   event = Events,
   n = Total,
@@ -147,12 +156,16 @@ ThirtyDayTVR = metaprop(
   common = FALSE
 )
 ThirtyDayTVR
-forest(ThirtyDayTVR)
+forest(ThirtyDayTVR, 
+       col.square = "purple",   
+       col.diamond = "purple",     
+       col.study = "black", 
+       main = "Thirty-Day TVR Outcomes Forest Plot") 
 ```
 The pooled analysis obtained a 30-day TVR event proportion of 0.0517, 95%CI:[0.0234; 0.1104]. This demonstrated an expected event rate of approximately 5%, ranging from 2% to 11%. Due to the small number of studies & sample sizes, we recommended that the performance goal of 30-day revascularization to be set at 11%, to account for expected variation.
 
 
-#### **Efficacy:** 
+#### Efficacy: 
 A treatment's capacity to produce a desired, measurable, and beneficial therapeutic effect under ideal and strictly controlled conditions (FDA). 
 Efficacy endpoints were categorized into 4 categories and measured at 12months:
 12 Month Amputation
@@ -166,14 +179,15 @@ Rutherford classification change at 12 months
 
 ##### 12 Month Amputation:
 The first primary efficacy endpoint is freedom amputation by month 12. This reflects whether the PVAD has achieved limb preservation by month 12. 
-```{r}
+```{r, echo=FALSE}
 #Loading in the data:
 TweleveMonthAmputation <- read_excel("AdverseEvents.xlsx",
                                  sheet ='TweleveMonthAmputation')
 
 names(TweleveMonthAmputation) = c("Trial", "Events", "Total")# Name each column (Just for organisation)
-str(TweleveMonthAmputation) #Data Diagnostics: Variable names/Data types/Example values
-head(TweleveMonthAmputation) #Data Diagnostics
+head(TweleveMonthAmputation) %>%
+  kable(caption = "Tweleve-Month Amputation") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
 TweleveMonthAmputation = metaprop(
   event = Events,
   n = Total,
@@ -183,20 +197,24 @@ TweleveMonthAmputation = metaprop(
   common = FALSE
 )
 TweleveMonthAmputation
-forest(TweleveMonthAmputation)
-TweleveMonthAmputation$lower.random # lower CI
-TweleveMonthAmputation$upper.random # upper CI
+forest(TweleveMonthAmputation, 
+       col.square = "goldenrod2",   
+       col.diamond = "goldenrod2",     
+       col.study = "black", 
+       main = "Tweleve-Month Amputation Outcomes Forest Plot") 
 ```
 The pooled analysis obtained an amputation event proportion of 0.0119 by month 12, 95%CI:[0.0017; 0.0797]. This demonstrated an expected event rate of approximately 1%, ranging from 0% to 7%. Due to the small number of studies & sample sizes, we recommended that the performance goal for 12 month amputation to be set at 7%, to account for expected variation.
 
 ##### 12 Month TVR:
 The second primary efficacy endpoint is freedom Target Vessel Revascularization (TVR) by month 12. This reflects whether the PVAD has reduced requiring repeat intervention by month 12. 
-```{r}
+```{r, echo=FALSE}
 TwelveMonthTVR = read_excel("AdverseEvents.xlsx",
                                   sheet ='TwelveMonthTVR')
 
 names(TwelveMonthTVR) = c("Trial", "Events", "Total")# Name each column (Just for organisation)
-head(TwelveMonthTVR) #Data Diagnostics
+head(TwelveMonthTVR) %>%
+  kable(caption = "Twelve-Month TVR") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
 TwelveMonthTVR = metaprop(
   event = Events,
   n = Total,
@@ -206,18 +224,24 @@ TwelveMonthTVR = metaprop(
   common = FALSE
 )
 TwelveMonthTVR
-forest(TwelveMonthTVR)
+forest(TwelveMonthTVR, 
+       col.square = "goldenrod2",   
+       col.diamond = "goldenrod2",     
+       col.study = "black", 
+       main = "Twelve-Month TVR Outcomes Forest Plot") 
 ```
 The pooled analysis obtained a TVR event proportion of 0.2872 by month 12, 95%CI:[0.2050; 0.3865]. This demonstrated an expected event rate of approximately 29%, ranging from 20% to 39%. Due to the small number of studies & sample sizes, we recommended that the performance goal for 12 month TVR to be set at 39%, to account for expected variation.
 
 ##### 12 Month Composite  (Acute death, 12 m TVR, 12 m amputation)
 The third primary efficacy endpoint is freedom for Composite (Acute death, 12m TVR, 12m amputation) by month 12. 
-```{r}
+```{r, echo=FALSE}
 TwelveMonthComposite = read_excel("AdverseEvents.xlsx",
                                   sheet ='TwelveMonthComposite')
 
 names(TwelveMonthComposite) = c("Trial", "Events", "Total")# Name each column (Just for organisation)
-head(TwelveMonthComposite) #Data Diagnostics
+head(TwelveMonthComposite) %>%
+  kable(caption = "Twelve-Month Composite") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
 TwelveMonthComposite = metaprop(
   event = Events,
   n = Total,
@@ -227,7 +251,12 @@ TwelveMonthComposite = metaprop(
   common = FALSE
 )
 TwelveMonthComposite
-forest(TwelveMonthComposite)
+forest(TwelveMonthComposite, 
+       col.square = "goldenrod2",   
+       col.diamond = "goldenrod2",     
+       col.study = "black", 
+       main = "Twelve-Month Composite Forest Plot") 
+
 ```
 The pooled analysis obtained a composite (acute death, 12m TVR, 12m amputation) event proportion of 0.3053 by month 12, 95%CI:[0.2211; 0.4048]. This demonstrated an expected event rate of approximately 30%, ranging from 22% to 40%. Due to the small number of studies & sample sizes, we recommended that the performance goal for 12 month composite to be set at 40%, to account for expected variation.
 
@@ -235,14 +264,15 @@ The pooled analysis obtained a composite (acute death, 12m TVR, 12m amputation) 
 Rutherford classification categorizes PAD symptom severity and is quantified as 1. Improved or no change: symptoms improved or are equivalent throughout the 12month period, 2. Increase by 1: Symptoms have worsened by one category in the 12 month period, or 3. Increase by 2: Symptoms have worsened by two categories in the 12 month period.
 
 RCC: 1. Improved or No Change:
-```{r}
+```{r, echo=FALSE}
 #Loading in the data:
 RCCImproved <- read_excel("AdverseEvents.xlsx",
                            sheet ='RCC-Improved')
 
 names(RCCImproved) = c("Trial", "Events", "Total")# Name each column (Just for organisation)
-str(RCCImproved) #Data Diagnostics: Variable names/Data types/Example values
-head(RCCImproved) #Data Diagnostics
+head(RCCImproved) %>%
+  kable(caption = "RCC Improved") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
 RCCImproved = metaprop(
   event = Events,
   n = Total,
@@ -252,20 +282,24 @@ RCCImproved = metaprop(
   common = FALSE
 )
 RCCImproved
-forest(RCCImproved)
-RCCImproved$lower.random # lower CI
-RCCImproved$upper.random # upper CI
+forest(RCCImproved, 
+       col.square = "goldenrod2",   
+       col.diamond = "goldenrod2",     
+       col.study = "black", 
+       main = "RCC Improved Forest Plot") 
 ```
 The pooled analysis obtained a Rutherford classification score for 1(Improved or No Change) proportion of 0.9583 by month 12, 95%CI:[0.8786; 0.9865]. This demonstrated an expected event rate of approximately 95%, ranging from 88% to 98%. Due to the small number of studies & sample sizes, we recommended that the performance goal for Rutherford classification score 1 to be set at 88%, to account for expected variation.
 
+
 ##### RCC 2. Increase by 1:
-```{r}
+```{r, echo=FALSE}
 RCCIncreasedByOne = read_excel("AdverseEvents.xlsx",
                                   sheet ='RCC-IncreasedByOne')
 
 names(RCCIncreasedByOne) = c("Trial", "Events", "Total")# Name each column (Just for organisation)
-str(RCCIncreasedByOne) #Data Diagnostics: Variable names/Data types/Example values
-head(RCCIncreasedByOne) #Data Diagnostics
+head(RCCIncreasedByOne) %>%
+  kable(caption = "RCC Increased By One") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
 RCCIncreasedByOne = RCCIncreasedByOne[-2, ]
 head(RCCIncreasedByOne)
 RCCIncreasedByOne = metaprop(
@@ -277,9 +311,11 @@ RCCIncreasedByOne = metaprop(
   common = FALSE
 )
 RCCIncreasedByOne
-forest(RCCIncreasedByOne)
-RCCIncreasedByOne$lower.random # lower CI
-RCCIncreasedByOne$upper.random # upper CI
+forest(RCCIncreasedByOne, 
+       col.square = "goldenrod2",   
+       col.diamond = "goldenrod2",     
+       col.study = "black", 
+       main = "RCC Increased By One Forest Plot") 
 ```
 The pooled analysis obtained a Rutherford classification score for 2(Increase by 1 category) proportion of 0.0441 by month 12, 95%CI:[0.0143; 0.1280]. This demonstrated an expected event rate of approximately 4%, ranging from 1% to 13%. Due to the small number of studies & sample sizes, we recommended that the performance goal for Rutherford classification score 2 to be set at 1%, to account for expected variation.
 
