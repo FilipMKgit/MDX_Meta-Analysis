@@ -258,7 +258,6 @@ RCCImproved$upper.random # upper CI
 ```
 The pooled analysis obtained a Rutherford classification score for 1(Improved or No Change) proportion of 0.9583 by month 12, 95%CI:[0.8786; 0.9865]. This demonstrated an expected event rate of approximately 95%, ranging from 88% to 98%. Due to the small number of studies & sample sizes, we recommended that the performance goal for Rutherford classification score 1 to be set at 88%, to account for expected variation.
 
-
 ##### RCC 2. Increase by 1:
 ```{r}
 RCCIncreasedByOne = read_excel("AdverseEvents.xlsx",
